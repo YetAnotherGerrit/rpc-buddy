@@ -36,6 +36,11 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.2" date="2026-11-29">
+      <description>
+        <p>A game that was running when the PC crashed now disappears as soon as Steam starts again. Fixes a running game that could disappear from Discord in the middle of a session. Games are now shown for up to 24 hours per session.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-11-24">
       <description>
         <p>A game no longer stays on Discord forever if Steam crashed while it was running; games are shown for at most 12 hours per session.</p>
