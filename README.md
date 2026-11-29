@@ -60,7 +60,9 @@ on Flathub yet.
   out of the box, no matter whether Discord or RPC Buddy starts first; Canary
   and Snap should work as well (untested). A Discord installed without Flatpak
   needs one extra permission and some care with the start order (see
-  Troubleshooting).
+  Troubleshooting). Such a Discord detects some games by itself, mostly
+  Windows games running through Proton; RPC Buddy still adds the Steam games
+  it can't detect (including native Linux games) and your music.
 - Steam (native or Flatpak) for game detection
 
 ## When you don't need RPC Buddy
