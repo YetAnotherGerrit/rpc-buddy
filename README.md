@@ -63,6 +63,21 @@ on Flathub yet.
   Troubleshooting).
 - Steam (native or Flatpak) for game detection
 
+## When you don't need RPC Buddy
+
+RPC Buddy detects games started by Steam. Some other game launchers can show
+their games on Discord themselves, also when the launcher and Discord are both
+Flatpaks: the launcher started the game, so it knows what's running. The
+option is **off by default** and has to be switched on in the launcher:
+
+| Launcher | Where to switch it on | What Discord shows |
+|---|---|---|
+| [Faugus Launcher](https://github.com/Faugus/faugus-launcher) | Per game: the game's **Edit** dialog → **Discord RPC**. The checkbox in Settings only sets the default for games you add later. | The game's official Discord name and artwork if Discord knows the game, otherwise its title |
+| [Heroic Games Launcher](https://heroicgameslauncher.com) | **Settings → General → Enable Discord rich presence** (for all games) | The game's title and artwork, "via Heroic" |
+
+You can still use RPC Buddy for Steam games and music alongside them:
+Discord shows activities from different apps side by side.
+
 ## Install
 
 Download `rpc-buddy.flatpak` from the
