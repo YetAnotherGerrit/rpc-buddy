@@ -6,7 +6,12 @@ from pathlib import Path
 
 from rpc_buddy.activity import Activity, ActivityType, Health, HealthState
 from rpc_buddy.module import Module, Setting
-from rpc_buddy.modules.steam.logparse import GameTracker, RunningGame, parse_line
+from rpc_buddy.modules.steam.logparse import (
+    GameTracker,
+    LogFollower,
+    RunningGame,
+    parse_line,
+)
 from rpc_buddy.modules.steam.paths import find_console_log, override_command, steam_roots
 from rpc_buddy.modules.steam.persona import PersonaWatcher, find_localconfig
 
@@ -83,36 +88,18 @@ class SteamModule(Module):
 
     async def _watch(self, path: Path) -> None:
         """Follow the log file; returns if it disappears."""
-        f = None
-        inode = None
-        buffer = b""
+        follower = LogFollower(path)
+        self._tracker.reset()  # the replay rebuilds the state
         try:
-            while True:
-                try:
-                    st = path.stat()
-                except FileNotFoundError:
-                    return
-                if f is None or st.st_ino != inode or st.st_size < f.tell():
-                    # First open, or Steam restarted and started a new log.
-                    if f is not None:
-                        f.close()
-                    f = path.open("rb")
-                    inode = st.st_ino
-                    buffer = b""
-                    self._tracker.reset()
-                chunk = f.read()
-                if chunk:
-                    buffer += chunk
-                    *lines, buffer = buffer.split(b"\n")
-                    for raw in lines:
-                        event = parse_line(raw.decode("utf-8", errors="replace"))
-                        if event is not None:
-                            self._tracker.feed(event)
+            while (lines := follower.poll()) is not None:
+                for line in lines:
+                    event = parse_line(line)
+                    if event is not None:
+                        self._tracker.feed(event)
                 await self._update(self._tracker.current(), self._hidden_by_steam())
                 await asyncio.sleep(POLL_INTERVAL)
         finally:
-            if f is not None:
-                f.close()
+            follower.close()
 
     async def _update(self, game: RunningGame | None, hidden_by_steam: bool = False) -> None:
         if (game, hidden_by_steam) == self._shown:

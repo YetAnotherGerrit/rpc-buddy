@@ -139,13 +139,20 @@ as Discord Rich Presence through Discord's local IPC socket.
   [2026-01-01 12:00:05] Game process updated : AppID 1000001 "…"
   [2026-01-01 13:15:00] Game process removed: AppID 1000001 "…"
   ```
-  On start, the whole current log is replayed to find a game that is already
-  running. A new log (Steam restart, detected by inode/size) resets the
-  state. With several games running, the most recently started one is shown.
-  If Steam crashes or the PC is switched off while a game runs, the log never
-  gets a "removed" line; so a game that "runs" for more than 12 hours
-  (hardcoded `MAX_RUNNING`) is treated as stopped. Simple first fix — real
-  sessions over 12 hours lose their status too.
+  Steam appends to the same file across restarts and switches to a new file
+  at some point *during* a session (the old one becomes
+  `console_log.previous.txt`). So on start, `console_log.previous.txt` and
+  then `console_log.txt` are replayed to find a game that is already running,
+  and a switch to a new file keeps the state. With several games running, the
+  most recently started one is shown.
+- If the PC crashes or is switched off while a game runs, Steam never logs
+  "removed". Every Steam start begins with `[…] Client version: <number>`
+  (verified: one per start); it clears all running games, since a freshly
+  started Steam runs none. Not triggered by suspend/hibernation (Steam keeps
+  running) or by starting games via `steam://` links (handed to the running
+  Steam). As a fallback — Steam not started again, or a game surviving a
+  Steam restart — a game that "runs" for more than 24 hours (`MAX_RUNNING`,
+  sleep time included) is treated as stopped.
 - Steam roots probed: the folder from the setting "Steam folder" (if set —
   typed, or chosen via the desktop's file dialog, then a
   `/run/user/<uid>/doc/<id>/…` path), then `~/.local/share/Steam`, `~/.steam/steam`,
