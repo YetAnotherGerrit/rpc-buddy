@@ -43,14 +43,62 @@ flatpak build-bundle repo rpc-buddy.flatpak io.github.YetAnotherGerrit.RpcBuddy 
     --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
 ```
 
+The design, decisions and test results are in [DESIGN.md](DESIGN.md); ideas
+for later in [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+
+### Updating a Python dependency
+
+The Flatpak doesn't use `uv.lock`: its manifest
+(`flatpak/io.github.YetAnotherGerrit.RpcBuddy.yml`) downloads its own wheel
+files, pinned by URL and SHA-256. When you update a package, update both in
+the same change:
+
+1. `uv lock --upgrade-package <name>` and run the tests.
+2. In the manifest, replace the wheel's `url` and `sha256` with the matching
+   files from the package's PyPI page ("Download files"). `dbus-fast` has one
+   wheel per architecture (x86_64 and aarch64), built for Python 3.13
+   (`cp313`, the runtime's version); the others have one `py3-none-any` wheel.
+3. Build the Flatpak and check that it still starts.
+
+PySide6 is provided by `io.qt.PySide.BaseApp` and must stay on the same
+version as the base app (`<6.12` in `pyproject.toml`). Dependabot only updates
+the GitHub Actions; for Python packages it sends security alerts, not pull
+requests.
+
+### Maintenance
+
+What updates itself or notifies the maintainer:
+
+- **Security problems in Python packages:** Dependabot alert → update the
+  package as above and release.
+- **GitHub Actions:** Dependabot pull request, at most monthly → merge if CI
+  is green.
+- **Qt, Python and system libraries in the Flatpak:** come with the KDE
+  runtime; users get fixes through `flatpak update`.
+- **Discord's game list:** downloaded by the app at runtime.
+
+Checked by hand:
+
+1. **Python packages** — before each release or about every three months:
+   `uv tree --outdated --depth 1`. Update as above; dev tools (ruff, pytest)
+   only need `uv lock`.
+2. **KDE runtime** — about once or twice a year. When a newer
+   `org.kde.Platform` *and* a matching `io.qt.PySide.BaseApp` are available
+   (`flatpak remote-ls --user flathub --runtime --columns=ref | grep
+   org.kde.Platform/x86_64`), move up before the old one reaches end-of-life:
+   `runtime-version` and `base-version` in the manifest, the PySide6 limit in
+   `pyproject.toml` and, if the runtime's Python version changed,
+   `.python-version`, `requires-python` and the `cp3xx` wheels.
+3. **CI runner** — when GitHub warns that `ubuntu-24.04` is being retired:
+   update `ci.yml` (and the apt package names if needed).
+
+### Screenshots
+
 Regenerate the screenshots in `docs/screenshots/` (made-up content only):
 
 ```bash
 QT_QPA_PLATFORM=offscreen uv run python tools/make_screenshots.py
 ```
-
-The design, decisions and test results are in [DESIGN.md](DESIGN.md); ideas
-for later in [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
 
 ## Ground rules
 

@@ -1,0 +1,11 @@
+# Dependabot only updates the GitHub Actions used in CI. Python packages are
+# updated by hand, because the Flatpak manifest pins its own copies (see
+# CONTRIBUTING.md, "Updating a Python dependency").
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14 # only versions that have been out for two weeks
